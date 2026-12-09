@@ -15,6 +15,7 @@ const NAV = [
   ["/", "器件一览"],
   ["/wave", "波形节选"],
   ["/scoreboard", "读写对拍"],
+  ["/und", "空读两档"],
   ["/flags", "满空灯位"],
   ["/levels", "水位刻度"],
   ["/synth", "综合体检"],
@@ -122,6 +123,57 @@ function ScorePage() {
   return <Board title="读写对拍" data={data} err={err} busy={busy} onRefresh={load} />;
 }
 
+function UndPage() {
+  // GET shows the last written verdict (data/runs/und_summary.json); the
+  // extra button re-runs scripts/run_und.sh (two policy sims + cross-check).
+  const [data, setData] = useState(null);
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const loadGet = useCallback(async () => {
+    setBusy(true);
+    setErr("");
+    try {
+      setData(await api("/api/und"));
+    } catch (e) {
+      setErr(String(e.message || e));
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
+  const rerun = useCallback(async () => {
+    setBusy(true);
+    setErr("");
+    try {
+      setData(await api("/api/und", { method: "POST", body: "{}" }));
+    } catch (e) {
+      setErr(String(e.message || e));
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadGet();
+  }, [loadGet]);
+
+  return (
+    <Board
+      title="空读两档"
+      data={data}
+      err={err}
+      busy={busy}
+      onRefresh={loadGet}
+      extra={
+        <button type="button" disabled={busy} onClick={rerun}>
+          {busy ? "两档仿真核对中…" : "重跑两档"}
+        </button>
+      }
+    />
+  );
+}
+
 function FlagsPage() {
   const { data, err, busy, load } = useUi("/api/flags");
   return <Board title="满空灯位" data={data} err={err} busy={busy} onRefresh={load} />;
@@ -207,6 +259,7 @@ export default function App() {
         <Route path="/" element={<CatalogPage />} />
         <Route path="/wave" element={<WavePage />} />
         <Route path="/scoreboard" element={<ScorePage />} />
+        <Route path="/und" element={<UndPage />} />
         <Route path="/flags" element={<FlagsPage />} />
         <Route path="/levels" element={<LevelsPage />} />
         <Route path="/synth" element={<SynthPage />} />

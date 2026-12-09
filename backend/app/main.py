@@ -74,6 +74,18 @@ def api_levels():
     return ui_only(suite.level_view())
 
 
+@app.get("/api/und")
+def api_und():
+    """Empty-read dual-policy verdict from the last run (no simulation)."""
+    return ui_only(suite.und_view())
+
+
+@app.post("/api/und")
+def api_und_run():
+    """Re-run scripts/run_und.sh: both policy sims plus log/VCD cross-check."""
+    return ui_only(suite.run_und())
+
+
 @app.post("/api/synth")
 def api_synth():
     return ui_only(suite.run_synth())

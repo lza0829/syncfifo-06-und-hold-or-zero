@@ -1,0 +1,102 @@
+{
+  "policy": "und_drive_zero",
+  "code": 1,
+  "label": "驱零",
+  "contract": "every empty window rd_data == 0x00",
+  "ok": true,
+  "artifacts": {
+    "log": "data/runs/und_drive_zero.log",
+    "vcd": "data/runs/und_drive_zero.vcd"
+  },
+  "counts": {
+    "B": {
+      "legal": 6,
+      "empty": 6
+    },
+    "A": {
+      "legal": 8,
+      "empty": 8
+    },
+    "_banner": {
+      "code": 1,
+      "A_legal": 8,
+      "A_empty": 8,
+      "B_legal": 6,
+      "B_empty": 6
+    }
+  },
+  "checks": [
+    {
+      "name": "仿真横幅 UND_PASS 且无 UND_FAIL",
+      "ok": true,
+      "detail": "pass=True fail_lines=0"
+    },
+    {
+      "name": "非空弹出逐拍对拍全部一致（对齐规则保持原样）",
+      "ok": true,
+      "detail": "pops=14 mismatches=0"
+    },
+    {
+      "name": "队列A 总评出队条数=各段合法弹出之和（空读不计）",
+      "ok": true,
+      "detail": "log=8 expected=8"
+    },
+    {
+      "name": "队列A 空读拍数=各空读串长度之和",
+      "ok": true,
+      "detail": "log=8 expected=8"
+    },
+    {
+      "name": "横幅计数与 UND_COUNT 一致（队列A）",
+      "ok": true,
+      "detail": "banner={'code': 1, 'A_legal': 8, 'A_empty': 8, 'B_legal': 6, 'B_empty': 6}"
+    },
+    {
+      "name": "队列B 总评出队条数=各段合法弹出之和（空读不计）",
+      "ok": true,
+      "detail": "log=6 expected=6"
+    },
+    {
+      "name": "队列B 空读拍数=各空读串长度之和",
+      "ok": true,
+      "detail": "log=6 expected=6"
+    },
+    {
+      "name": "横幅计数与 UND_COUNT 一致（队列B）",
+      "ok": true,
+      "detail": "banner={'code': 1, 'A_legal': 8, 'A_empty': 8, 'B_legal': 6, 'B_empty': 6}"
+    },
+    {
+      "name": "空读窗每拍读口符合 驱零 契约且标记/灯位正确",
+      "ok": true,
+      "detail": "samples=14 violations=0"
+    },
+    {
+      "name": "每条空读串采样拍数与激励长度一致（连采多拍）",
+      "ok": true,
+      "detail": "episodes=4"
+    },
+    {
+      "name": "VCD 波形独立复核：标记拍数/读口字与日志一致",
+      "ok": true,
+      "detail": "{\"A\": {\"fire_edges\": 8, \"win_edges\": 8, \"sample_wave_mismatch\": 0}, \"B\": {\"fire_edges\": 6, \"win_edges\": 6, \"sample_wave_mismatch\": 0}}"
+    },
+    {
+      "name": "VCD 中 und_win 与 rd_fire 互斥且与空灯自洽",
+      "ok": true,
+      "detail": "marker strobes mutually exclusive"
+    }
+  ],
+  "vcd_crosscheck": {
+    "A": {
+      "fire_edges": 8,
+      "win_edges": 8,
+      "sample_wave_mismatch": 0
+    },
+    "B": {
+      "fire_edges": 6,
+      "win_edges": 6,
+      "sample_wave_mismatch": 0
+    }
+  }
+}

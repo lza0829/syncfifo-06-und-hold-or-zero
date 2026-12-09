@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 from typing import List
 
-from harness import level_table, synth_parse, wave_parse
+from harness import level_table, synth_parse, undflow, wave_parse
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNS = ROOT / "data" / "runs"
@@ -165,20 +165,50 @@ def contrast_view() -> dict:
     }
 
 
+def und_view() -> dict:
+    """Last empty-read dual-policy verdict (data/runs/und_summary.json)."""
+    return undflow.view()
+
+
+def run_und() -> dict:
+    """Run scripts/run_und.sh (both policies + log/VCD/cross checker)."""
+    try:
+        return undflow.run_gate(timeout=240)
+    except subprocess.TimeoutExpired:
+        return {
+            "title": "空读两档",
+            "summary": "空读两档核对超时（>240s）",
+            "lines": ["scripts/run_und.sh 未在时限内完成"],
+            "table": {"headers": ["项", "结果"], "rows": [["run_und.sh", "超时"]]},
+            "ok": False,
+        }
+    except Exception as exc:  # toolchain missing etc.: record, do not sink the suite
+        return {
+            "title": "空读两档",
+            "summary": "空读两档核对无法运行",
+            "lines": [f"{type(exc).__name__}: {exc}"],
+            "table": {"headers": ["项", "结果"], "rows": [["run_und.sh", "失败"]]},
+            "ok": False,
+        }
+
+
 def run_suite() -> dict:
     sim = run_simulation()
     syn = run_synth()
     board = scoreboard_view()
     flags = flags_view()
     levels = level_view()
+    und = run_und()
     parts: List[str] = [
         f"波形节选：{'过' if sim['ok'] else '否'}",
         f"综合体检：{'过' if syn['ok'] else '否'}",
         f"读写对拍：{'过' if board['ok'] else '否'}",
+        f"空读两档：{'过' if und['ok'] else '否'}",
         f"满空灯位：{'过' if flags['ok'] else '否'}",
         f"水位刻度：{'过' if levels['ok'] else '否'}",
     ]
-    ok = bool(sim["ok"] and syn["ok"] and board["ok"] and flags["ok"] and levels["ok"])
+    ok = bool(sim["ok"] and syn["ok"] and board["ok"] and und["ok"]
+              and flags["ok"] and levels["ok"])
     return {
         "title": "合取总评",
         "summary": "全部通过" if ok else "未全部通过",
